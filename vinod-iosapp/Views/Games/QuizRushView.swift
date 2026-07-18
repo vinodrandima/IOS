@@ -11,7 +11,7 @@ struct QuizRushView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                Color(.systemGroupedBackground).ignoresSafeArea()
+                GlassBackgroundView().ignoresSafeArea()
                 
                 Group {
                     switch viewModel.viewState {
@@ -57,11 +57,7 @@ struct QuizRushView: View {
             .navigationTitle("Quiz Rush")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Home") {
-                        dismiss()
-                    }
-                }
+                
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if case .loaded = viewModel.viewState {
@@ -73,7 +69,7 @@ struct QuizRushView: View {
                             }
                             Text("Score: \(viewModel.score)")
                                 .fontWeight(.semibold)
-                                .foregroundColor(.blue)
+                                .foregroundColor(.purple)
                         }
                         .font(.subheadline)
                     }
@@ -92,18 +88,16 @@ struct QuizRushView: View {
     }
     
     func saveGameResult() {
-        let location = locationService.getLocation()
-        let latitude = location?.latitude ?? 0.0
-        let longitude = location?.longitude ?? 0.0
-        
+        let location = locationService.bestAvailableLocation
         let session = GameSession(
             mode: .quiz,
             score: viewModel.score,
             timestamp: Date(),
-            latitude: latitude,
-            longitude: longitude
+            latitude: location.latitude,
+            longitude: location.longitude
         )
         statsVM.saveSession(session)
+        print("✅ Saved Quiz Rush Score: \(viewModel.score) @ (\(location.latitude), \(location.longitude))")
     }
 }
 
@@ -134,9 +128,12 @@ struct WelcomeView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
-                    .background(Color.blue)
+                    .background(
+                        LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .foregroundColor(.white)
                     .cornerRadius(10)
+                    .shadow(color: .purple.opacity(0.3), radius: 8)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
@@ -165,7 +162,7 @@ struct QuestionView: View {
                     Spacer()
                 }
                 ProgressView(value: viewModel.progress)
-                    .tint(.blue)
+                    .tint(.purple)
             }
             .padding(.horizontal, 20)
             
@@ -188,8 +185,7 @@ struct QuestionView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20)
-            .background(Color(.secondarySystemGroupedBackground))
-            .cornerRadius(12)
+            .glassmorphic(cornerRadius: 12)
             .padding(.horizontal, 20)
             
             // Answers List
@@ -219,9 +215,10 @@ struct QuestionView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
-                        .background(viewModel.isGameComplete ? Color.green : Color.blue)
+                        .background(viewModel.isGameComplete ? Color.green : Color.purple)
                         .foregroundColor(.white)
                         .cornerRadius(10)
+                        .shadow(color: (viewModel.isGameComplete ? Color.green : Color.purple).opacity(0.3), radius: 8)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
@@ -256,23 +253,29 @@ struct AnswerButton: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .frame(height: 50)
-                .background(backgroundColor)
-                .cornerRadius(10)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(backgroundColor)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10)
+                                .stroke(isSelected ? Color.purple.opacity(0.4) : Color.white.opacity(0.15), lineWidth: 1)
+                        )
+                )
         }
         .disabled(showResult)
     }
     
     private var backgroundColor: Color {
         if !showResult {
-            return isSelected ? Color.blue.opacity(0.15) : Color(.secondarySystemGroupedBackground)
+            return isSelected ? Color.purple.opacity(0.15) : Color.white.opacity(0.04)
         }
         if isCorrect { return Color.green.opacity(0.15) }
         if isSelected && !isCorrect { return Color.red.opacity(0.15) }
-        return Color(.secondarySystemGroupedBackground)
+        return Color.white.opacity(0.04)
     }
     
     private var textColor: Color {
-        if !showResult { return isSelected ? .blue : .primary }
+        if !showResult { return isSelected ? .purple : .primary }
         if isCorrect { return .green }
         if isSelected && !isCorrect { return .red }
         return .secondary
@@ -309,10 +312,9 @@ struct ResultsView: View {
                 Divider().padding(.leading, 16)
                 StatRow(label: "Best Streak", value: "\(viewModel.maxStreak)", color: .orange)
                 Divider().padding(.leading, 16)
-                StatRow(label: "Total Score", value: "\(viewModel.score)", color: .blue)
+                StatRow(label: "Total Score", value: "\(viewModel.score)", color: .purple)
             }
-            .background(Color(.secondarySystemGroupedBackground))
-            .cornerRadius(12)
+            .glassmorphic(cornerRadius: 12)
             .padding(.horizontal, 20)
             
             Spacer()
@@ -322,9 +324,12 @@ struct ResultsView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
-                    .background(Color.blue)
+                    .background(
+                        LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .foregroundColor(.white)
                     .cornerRadius(10)
+                    .shadow(color: .purple.opacity(0.3), radius: 8)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
@@ -378,9 +383,12 @@ struct ErrorView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .frame(height: 50)
-                    .background(Color.blue)
+                    .background(
+                        LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .foregroundColor(.white)
                     .cornerRadius(10)
+                    .shadow(color: .purple.opacity(0.3), radius: 8)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)

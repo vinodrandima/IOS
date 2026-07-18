@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsTab: View {
+    @AppStorage("appTheme") private var appTheme = "System"
     @State private var notificationTime = Date()
     @State private var notificationsEnabled = true
     @State private var showResetAlert = false
@@ -9,7 +10,16 @@ struct SettingsTab: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("🔔 Notifications") {
+                Section("Appearance") {
+                    Picker("Theme", selection: $appTheme) {
+                        Text("System").tag("System")
+                        Text("Light").tag("Light")
+                        Text("Dark").tag("Dark")
+                    }
+                    .pickerStyle(.segmented)
+                }
+                
+                Section("Notifications") {
                     Toggle("Enable Daily Challenge", isOn: $notificationsEnabled)
                     
                     if notificationsEnabled {
@@ -20,7 +30,7 @@ struct SettingsTab: View {
                     }
                 }
                 
-                Section("💾 Data") {
+                Section("Data") {
                     Button("Reset All Stats", role: .destructive) {
                         showResetAlert = true
                     }
@@ -33,7 +43,7 @@ struct SettingsTab: View {
                     }
                 }
                 
-                Section("ℹ️ About") {
+                Section("About") {
                     Text("TheRealApp v1.0")
                         .foregroundColor(.secondary)
                 }

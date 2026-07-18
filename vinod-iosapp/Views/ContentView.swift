@@ -3,6 +3,7 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var locationService = LocationService()
     @State private var selectedTab = 0
+    @AppStorage("appTheme") private var appTheme = "System"
     
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -30,8 +31,8 @@ struct ContentView: View {
                     Label("Settings", systemImage: selectedTab == 3 ? "gearshape.fill" : "gearshape")
                 }
         }
-        // Apple apps වල system theme එකටම යන standard blue tint එක
-        .tint(.blue)
+        .tint(.purple)
+        .preferredColorScheme(appTheme == "Light" ? .light : (appTheme == "Dark" ? .dark : nil))
         .onAppear {
             print("📱 Native UI Loaded")
             // Location permissions standard විදිහට request කිරීම

@@ -4,33 +4,69 @@ struct HomeTab: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color(.systemGroupedBackground).ignoresSafeArea()
+                
+                LinearGradient(
+                    colors: [Color(#colorLiteral(red: 0.05098039216, green: 0.05490196078, blue: 0.09411764706, alpha: 1)), Color(#colorLiteral(red: 0.1176470588, green: 0.1176470588, blue: 0.1960784314, alpha: 1))],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                
+                
+                VStack {
+                    HStack {
+                        Circle()
+                            .fill(Color.blue.opacity(0.15))
+                            .frame(width: 280, height: 280)
+                            .blur(radius: 70)
+                            .offset(x: -50, y: -30)
+                        Spacer()
+                    }
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Circle()
+                            .fill(Color.purple.opacity(0.15))
+                            .frame(width: 300, height: 300)
+                            .blur(radius: 80)
+                            .offset(x: 60, y: 50)
+                    }
+                }
                 
                 VStack(spacing: 30) {
-                    VStack(spacing: 8) {
-                        Image(systemName: "leaf")
-                            .font(.system(size: 100))
-                            .foregroundColor(.green)
+                    // Header Section
+                    VStack(spacing: 10) {
+                        Image(systemName: "medal.fill")
+                            .font(.system(size: 75))
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [.yellow, .orange],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .shadow(color: .orange.opacity(0.3), radius: 15, x: 0, y: 5)
                         
-                        Text("NIBM Games")
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
+                        Text("Games Toy")
+                            .font(.system(size: 34, weight: .black, design: .rounded))
+                            .foregroundColor(.white)
                         
                         Text("Choose a game to play")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .font(.system(.subheadline, design: .rounded))
+                            .foregroundColor(.white.opacity(0.5))
                     }
                     .padding(.top, 40)
                     
                     Spacer()
                     
-                    VStack(spacing: 16) {
+                    // Buttons List (Perfect Contrast & Navigation Fixed)
+                    VStack(spacing: 18) {
                         NavigationLink(destination: QuizRushView()) {
                             AppButton(
                                 title: "Quiz Rush",
                                 subtitle: "High Score : 60",
                                 icon: "brain.head.profile",
-                                color: .orange
+                                accentColor: .orange
                             )
                         }
                         
@@ -39,7 +75,7 @@ struct HomeTab: View {
                                 title: "Tap Frenzy",
                                 subtitle: "High Score : 55",
                                 icon: "hand.tap.fill",
-                                color: .blue
+                                accentColor: .blue
                             )
                         }
                         
@@ -48,11 +84,13 @@ struct HomeTab: View {
                                 title: "Light It Up",
                                 subtitle: "High Score : 75",
                                 icon: "lightbulb.fill",
-                                color: .green
+                                accentColor: .green
                             )
                         }
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, 20)
+                    
+                    .buttonStyle(PlainButtonStyle())
                     
                     Spacer()
                     
@@ -67,48 +105,60 @@ struct HomeTab: View {
     }
 }
 
-// MARK: - Reusable App Button
+// MARK: - Premium Dark Liquid Glass Button
 struct AppButton: View {
     let title: String
     let subtitle: String
     let icon: String
-    let color: Color
+    let accentColor: Color 
     
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 18) {
+            // Icon Container
             ZStack {
-                Circle()
-                    .fill(color.opacity(0.2))
-                    .frame(width: 50, height: 50)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(accentColor.opacity(0.15))
+                    .frame(width: 48, height: 48)
                 
                 Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundColor(color)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundColor(accentColor)
             }
             
-            VStack(alignment: .leading, spacing: 2) {
+            // Text Details
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.headline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.primary)
+                    .font(.system(.body, design: .rounded))
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
                 
                 Text(subtitle)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.system(.caption, design: .rounded))
+                    .foregroundColor(.white.opacity(0.45))
             }
             
             Spacer()
             
+            // Arrow
             Image(systemName: "chevron.right")
-                .foregroundColor(.secondary)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundColor(.white.opacity(0.3))
         }
-        .padding()
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
+        .padding(.all, 16)
+        .background(.ultraThinMaterial) // iOS Native Glass Effect
+        .cornerRadius(22)
+        // Glass Line Accent Border
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [.white.opacity(0.2), .white.opacity(0.03), .clear],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1.2
+                )
+        )
+        .shadow(color: Color.black.opacity(0.25), radius: 12, x: 0, y: 6)
     }
-}
-
-#Preview {
-    HomeTab()
 }

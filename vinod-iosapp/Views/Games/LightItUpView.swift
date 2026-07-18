@@ -1,23 +1,38 @@
 import SwiftUI
+import CoreLocation
 
 struct LightItUpView: View {
     @StateObject private var viewModel = LightItUpVM()
+    @StateObject private var statsVM = StatsVM()
+    @StateObject private var locationService = LocationService()
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
         NavigationStack {
-            VStack {
-                if !viewModel.isRunning && !viewModel.gameOver {
-                    welcomeView
-                } else if viewModel.gameOver {
-                    gameOverView
-                } else {
-                    gameView
+            ZStack {
+                GlassBackgroundView()
+                    .ignoresSafeArea()
+                
+                VStack {
+                    if !viewModel.isRunning && !viewModel.gameOver {
+                        welcomeView
+                    } else if viewModel.gameOver {
+                        gameOverView
+                    } else {
+                        gameView
+                    }
                 }
             }
             .navigationTitle("Light It Up")
             .navigationBarTitleDisplayMode(.inline)
-//
+        }
+        .onAppear {
+            locationService.requestPermission()
+        }
+        .onChange(of: viewModel.gameOver) { oldValue, newValue in
+            if newValue {
+                saveGameResult()
+            }
         }
     }
     
@@ -51,8 +66,11 @@ struct LightItUpView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
+                    .background(
+                        LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .cornerRadius(10)
+                    .shadow(color: .purple.opacity(0.3), radius: 8)
             }
             .padding(.horizontal)
         }
@@ -91,12 +109,30 @@ struct LightItUpView: View {
             
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(viewModel.cards.indices, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(viewModel.cards[index].isLit ? Color.yellow : Color(.systemGray4))
-                        .frame(height: cardSize(for: viewModel.cards.count))
-                        .onTapGesture {
-                            viewModel.handleCardTap(index: index)
+                    let isLit = viewModel.cards[index].isLit
+                    let glowColor = viewModel.currentLevel.glowColor
+                    
+                    ZStack {
+                        if isLit {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(glowColor)
+                                .shadow(color: glowColor.opacity(0.8), radius: 10)
+                        } else {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.white.opacity(0.04))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                                )
+                                .overlay(
+                                    BombView()
+                                )
                         }
+                    }
+                    .frame(height: cardSize(for: viewModel.cards.count))
+                    .onTapGesture {
+                        viewModel.handleCardTap(index: index)
+                    }
                 }
             }
             .padding(.horizontal)
@@ -121,7 +157,7 @@ struct LightItUpView: View {
                     .foregroundColor(.secondary)
                 Text("\(viewModel.score)")
                     .font(.system(size: 50, weight: .heavy))
-                    .foregroundColor(.blue)
+                    .foregroundColor(.purple)
             }
             
             Spacer()
@@ -132,8 +168,11 @@ struct LightItUpView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.green)
+                    .background(
+                        LinearGradient(colors: [.purple, .indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    )
                     .cornerRadius(10)
+                    .shadow(color: .purple.opacity(0.3), radius: 8)
             }
             .padding(.horizontal)
         }
@@ -148,6 +187,63 @@ struct LightItUpView: View {
         case 6: return 75
         case 9: return 65
         default: return 80
+        }
+    }
+    
+    private func saveGameResult() {
+        let location = locationService.bestAvailableLocation
+        let session = GameSession(
+            mode: .light,
+            score: viewModel.score,
+            timestamp: Date(),
+            latitude: location.latitude,
+            longitude: location.longitude
+        )
+        statsVM.saveSession(session)
+        print("✅ Saved Light It Up Score: \(viewModel.score) @ (\(location.latitude), \(location.longitude))")
+    }
+}
+
+struct BombView: View {
+    @State private var isPulsing = false
+    
+    var body: some View {
+        ZStack {
+            // Fuse line
+            Path { path in
+                path.move(to: CGPoint(x: 12, y: 12))
+                path.addQuadCurve(to: CGPoint(x: 20, y: 2), control: CGPoint(x: 18, y: 9))
+            }
+            .stroke(Color.orange, lineWidth: 2)
+            
+            // Fuse Spark
+            Circle()
+                .fill(Color.red)
+                .frame(width: 5, height: 5)
+                .shadow(color: .yellow, radius: 3)
+                .offset(x: 8, y: -13)
+            
+            // Bomb Cap
+            RoundedRectangle(cornerRadius: 1)
+                .fill(Color.primary.opacity(0.85))
+                .frame(width: 8, height: 4)
+                .offset(x: -3, y: -12)
+            
+            // Bomb body
+            Circle()
+                .fill(Color.primary.opacity(0.85))
+                .frame(width: 24, height: 24)
+                .overlay(
+                    Circle()
+                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        .padding(2)
+                )
+                .offset(x: -3, y: 0)
+        }
+        .scaleEffect(isPulsing ? 1.08 : 0.92)
+        .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: isPulsing)
+        .onAppear {
+            isPulsing = true
         }
     }
 }
